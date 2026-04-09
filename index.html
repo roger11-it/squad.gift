@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>For Arul Doss Sir — A Gift From His Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Cinzel:wght@400;600;700&family=Caveat:wght@400;600;700&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+:root {
+  --ink: #03070f;
+  --ink2: #08111f;
+  --gold: #d4a017;
+  --gold2: #e8c040;
+  --gold3: #f5e090;
+  --gold-dim: rgba(212,160,23,0.18);
+  --gold-glow: rgba(212,160,23,0.35);
+  --text: #f0ead8;
+  --text-muted: #8a7d60;
+  --text-dim: #4a4030;
+  --glass: rgba(8,17,31,0.7);
+  --glass2: rgba(212,160,23,0.06);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth;overflow-x:hidden}
+
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ── NOISE OVERLAY ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.45;mix-blend-mode:overlay;
+}
+
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── PROGRESS BAR ── */
+#progress{
+  position:fixed;top:0;left:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold3));
+  z-index:1000;width:0%;transition:width 0.1s linear;
+  box-shadow:0 0 8px var(--gold-glow);
+}
+
+/* ── NAV DOTS ── */
+#nav-dots{
+  position:fixed;right:20px;top:50%;transform:translateY(-50%);
+  z-index:900;display:flex;flex-direction:column;gap:10px;
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--text-dim);border:1px solid transparent;
+  cursor:pointer;transition:all 0.3s ease;
+}
+.dot.active{background:var(--gold);transform:scale(1.6);box-shadow:0 0 6px var(--gold-glow)}
+.dot:hover{background:var(--gold2)}
+
+/* ── SECTION BASE ── */
+section{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:6rem 2rem;
+  overflow:hidden;
+}
+
+/* ── OPENING HERO ── */
+#s0{
+  background:radial-gradient(ellipse 80% 60% at 50% 50%, #0d1f38 0%, var(--ink) 70%);
+  text-align:center;
+  gap:0;
+}
+
+.hero-pre{
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.65rem,2vw,0.85rem);
+  letter-spacing:0.4em;
+  color:var(--gold);
+  text-transform:uppercase;
+  opacity:0;animation:rise 1.2s ease 0.3s forwards;
+  margin-bottom:2.5rem;
+}
+
+.hero-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.2rem,10vw,8rem);
+  font-weight:700;
+  line-height:0.95;
+  color:var(--text);
+  opacity:0;animation:rise 1.4s ease 0.7s forwards;
+  letter-spacing:-0.02em;
+}
+.hero-name em{
+  display:block;
+  font-style:italic;
+  color:var(--gold2);
+  font-size:0.65em;
+  letter-spacing:0.05em;
+}
+
+.hero-divider{
+  width:80px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:2.5rem auto;
+  opacity:0;animation:rise 1s ease 1.2s forwards;
+}
+
+.hero-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.1rem,3vw,1.5rem);
+  font-weight:300;font-style:italic;
+  color:var(--text-muted);
+  max-width:600px;
+  opacity:0;animation:rise 1s ease 1.5s forwards;
+  line-height:1.6;
+}
+
+.scroll-cue{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:rise 1s ease 2.5s forwards;
+  font-size:0.7rem;letter-spacing:0.3em;color:var(--text-dim);text-transform:uppercase;
+}
+.scroll-line{
+  width:1px;height:48px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:scrolldown 1.6s ease infinite;
+}
+@keyframes scrolldown{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ── CHAPTER INTRO SLIDES ── */
+.chapter-intro{
+  background:var(--ink2);
+  text-align:center;
+  gap:1.5rem;
+  border-top:1px solid var(--gold-dim);
+}
+
+.ch-number{
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.6rem,1.5vw,0.75rem);
+  letter-spacing:0.5em;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+
+.ch-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,8vw,6.5rem);
+  font-weight:600;
+  line-height:0.95;
+  color:var(--text);
+  letter-spacing:-0.02em;
+}
+
+.ch-subtitle{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.3rem);
+  color:var(--text-muted);
+  max-width:500px;
+  line-height:1.6;
+}
+
+.ch-line{
+  width:50px;height:1px;
+  background:var(--gold);
+  margin:0 auto;
+  opacity:0.5;
+}
+
+/* ── STUDENT CHAPTER ── */
+.student-chapter{
+  min-height:100vh;
+  position:relative;z-index:1;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:0;
+}
+
+.student-chapter:nth-child(even) { direction:rtl }
+.student-chapter:nth-child(even) > * { direction:ltr }
+
+.sc-visual{
+  height:100vh;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+
+.sc-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%, var(--ink2) 0%, var(--ink) 100%);
+}
+
+.sc-emoji-big{
+  font-size:clamp(5rem,12vw,9rem);
+  position:relative;z-index:2;
+  filter:drop-shadow(0 0 40px var(--gold-glow));
+  animation:float 4s ease-in-out infinite;
+}
+
+.sc-number-bg{
+  position:absolute;
+  font-family:'Cinzel',serif;
+  font-size:clamp(10rem,25vw,22rem);
+  font-weight:700;
+  color:rgba(212,160,23,0.04);
+  line-height:1;
+  z-index:1;
+  user-select:none;
+  letter-spacing:-0.05em;
+}
+
+.sc-ornament{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);
+}
+
+.sc-content{
+  height:100vh;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:clamp(2rem,6vw,6rem) clamp(2rem,5vw,5rem);
+  background:linear-gradient(135deg, rgba(8,17,31,0.95) 0%, rgba(3,7,15,0.98) 100%);
+  border-left:1px solid var(--gold-dim);
+  position:relative;
+  overflow:hidden;
+}
+
+.student-chapter:nth-child(even) .sc-content{
+  border-left:none;
+  border-right:1px solid var(--gold-dim);
+}
+
+.sc-content::before{
+  content:'';position:absolute;top:0;left:0;
+  width:3px;height:0%;
+  background:linear-gradient(to bottom,transparent,var(--gold),transparent);
+  transition:height 1.2s ease;
+}
+.sc-content.in-view::before{height:100%}
+
+.sc-tag{
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.55rem,1.2vw,0.7rem);
+  letter-spacing:0.45em;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin-bottom:1.2rem;
+  opacity:0;transform:translateX(-20px);
+  transition:all 0.7s ease 0.1s;
+}
+
+.sc-student-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.8rem,6vw,5rem);
+  font-weight:700;
+  line-height:0.9;
+  color:var(--text);
+  margin-bottom:0.5rem;
+  letter-spacing:-0.02em;
+  opacity:0;transform:translateY(30px);
+  transition:all 0.8s cubic-bezier(.22,.9,.36,1) 0.2s;
+}
+
+.sc-nickname{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  color:var(--gold2);
+  margin-bottom:2.5rem;
+  opacity:0;transform:translateY(20px);
+  transition:all 0.7s ease 0.35s;
+}
+
+.sc-divider{
+  width:0px;height:1px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+  margin-bottom:2.5rem;
+  transition:width 0.9s ease 0.5s;
+}
+
+.sc-message{
+  font-family:'Caveat',cursive;
+  font-size:clamp(1.15rem,2.2vw,1.45rem);
+  line-height:1.7;
+  color:var(--text);
+  font-weight:400;
+  opacity:0;transform:translateY(20px);
+  transition:all 0.8s ease 0.65s;
+  max-width:480px;
+  position:relative;
+}
+
+.sc-message::before{
+  content:'"';
+  font-family:'Cormorant Garamond',serif;
+  font-size:5rem;
+  color:rgba(212,160,23,0.15);
+  position:absolute;top:-2rem;left:-1rem;
+  line-height:1;
+  pointer-events:none;
+}
+
+.sc-footer{
+  margin-top:2.5rem;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;
+  transition:opacity 0.7s ease 1s;
+}
+
+.sc-heart{
+  width:32px;height:32px;
+  background:var(--gold-dim);
+  border:1px solid var(--gold-dim);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;
+  cursor:pointer;
+  transition:all 0.3s ease;
+}
+.sc-heart:hover{background:var(--gold);transform:scale(1.15)}
+
+.sc-from{
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;
+  letter-spacing:0.3em;
+  color:var(--text-dim);
+  text-transform:uppercase;
+}
+
+/* IN-VIEW STATES */
+.sc-content.in-view .sc-tag{opacity:1;transform:translateX(0)}
+.sc-content.in-view .sc-student-name{opacity:1;transform:translateY(0)}
+.sc-content.in-view .sc-nickname{opacity:1;transform:translateY(0)}
+.sc-content.in-view .sc-divider{width:80px}
+.sc-content.in-view .sc-message{opacity:1;transform:translateY(0)}
+.sc-content.in-view .sc-footer{opacity:1}
+
+/* ── TRIBUTE FINALE ── */
+#finale{
+  background:radial-gradient(ellipse 90% 70% at 50% 50%, #0e1e36 0%, var(--ink) 70%);
+  text-align:center;
+  gap:2rem;
+  padding:8rem 2rem;
+}
+
+.finale-label{
+  font-family:'Cinzel',serif;
+  font-size:0.75rem;
+  letter-spacing:0.5em;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+
+.finale-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,8vw,6rem);
+  font-weight:700;
+  line-height:1.05;
+  color:var(--text);
+  letter-spacing:-0.02em;
+}
+.finale-title span{color:var(--gold2);font-style:italic}
+
+.finale-divider{
+  width:100px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:0 auto;
+}
+
+.finale-quote{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.1rem,3vw,1.6rem);
+  font-style:italic;
+  font-weight:300;
+  color:var(--text-muted);
+  max-width:720px;
+  line-height:1.8;
+}
+
+.finale-names{
+  font-family:'Caveat',cursive;
+  font-size:clamp(1rem,2.5vw,1.3rem);
+  color:var(--gold2);
+  max-width:800px;
+  line-height:2;
+  opacity:0.85;
+}
+
+.btn-confetti{
+  display:inline-flex;align-items:center;gap:12px;
+  background:transparent;
+  border:1.5px solid var(--gold);
+  color:var(--gold2);
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.8rem,2vw,0.95rem);
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  padding:1.1rem 2.8rem;
+  border-radius:2px;
+  cursor:pointer;
+  transition:all 0.4s ease;
+  position:relative;overflow:hidden;
+}
+.btn-confetti::before{
+  content:'';position:absolute;inset:0;
+  background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s ease;z-index:-1;
+}
+.btn-confetti:hover{color:var(--ink);box-shadow:0 0 30px var(--gold-glow)}
+.btn-confetti:hover::before{transform:scaleX(1)}
+
+/* ── GENERIC ANIMATIONS ── */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+/* ── CHAPTER ANIM OBSERVER ── */
+.ch-reveal{opacity:0;transform:translateY(40px);transition:all 1s cubic-bezier(.22,.9,.36,1)}
+.ch-reveal.visible{opacity:1;transform:none}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  .student-chapter{
+    grid-template-columns:1fr;
+    grid-template-rows:auto 1fr;
+    direction:ltr !important;
+  }
+  .student-chapter:nth-child(even) > * { direction:ltr }
+  .sc-visual{height:40vw;min-height:180px}
+  .sc-content{
+    height:auto;min-height:0;
+    padding:2.5rem 1.8rem 3rem;
+    border-left:none !important;border-right:none !important;
+    border-top:1px solid var(--gold-dim);
+  }
+  .sc-content::before{display:none}
+  #nav-dots{display:none}
+  .sc-emoji-big{font-size:clamp(3.5rem,14vw,5.5rem)}
+  .sc-number-bg{font-size:clamp(8rem,35vw,14rem)}
+}
+
+@media(max-width:480px){
+  section{padding:4rem 1.2rem}
+  .hero-name{font-size:clamp(2.8rem,13vw,4rem)}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div id="progress"></div>
+<div id="nav-dots"></div>
+
+<section id="s0">
+  <p class="hero-pre">A Gift — April 8, 2026</p>
+  <h1 class="hero-name">
+    Arul Doss Sir
+    <em>Architect of Our Confidence</em>
+  </h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">Twelve students. Twelve stories. One teacher who changed them all.</p>
+  <div class="scroll-cue">
+    <span>Begin</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section id="s1" class="chapter-intro">
+  <p class="ch-number ch-reveal">Chapter I — XII</p>
+  <h2 class="ch-title ch-reveal">The Squad<br>Speaks</h2>
+  <div class="ch-line ch-reveal"></div>
+  <p class="ch-subtitle ch-reveal">Each of us has a story. Each story begins and ends with you, Sir.</p>
+</section>
+
+<div id="students-wrap"></div>
+
+<section id="finale">
+  <p class="finale-label ch-reveal">From All of Us</p>
+  <h2 class="finale-title ch-reveal">Thank You,<br><span>Arul Doss Sir.</span></h2>
+  <div class="finale-divider ch-reveal"></div>
+  <p class="finale-quote ch-reveal">
+    You gave us more than equations and theorems.<br>
+    You gave us the belief that we are capable of anything we put our minds to.<br>
+    That is a gift that will outlast every exam, every grade, and every year.
+  </p>
+  <p class="finale-names ch-reveal">
+    Timothy · Balaji · Sai · Rohith · Nandika · Maria<br>
+    Devika · Ragadh · Umaima · Al Rayyan · Deeniya · Zainab
+  </p>
+  <button class="btn-confetti ch-reveal" id="celebBtn">
+    🎂 &nbsp;Celebrate Sir
+  </button>
+</section>
+
+<script>
+/* ── DATA ── */
+const STUDENTS = [
+  {
+    name:"Timothy",nickname:"Timo",emoji:"🦁",
+    msg:"Sir, you didn't just teach me Maths — you taught me that I'm actually capable. Every time I was ready to give up, you quietly refused to give up on me. That changed everything.",
+    color:"#7c5200"
+  },
+  {
+    name:"Balaji",nickname:"The Problem Solver",emoji:"⚡",
+    msg:"You rescued my 11th grade results when I was completely lost, Sir. You turned my anxiety into actual confidence. My 100% board target exists because of the clarity you gave me.",
+    color:"#1a3a6b"
+  },
+  {
+    name:"Sai",nickname:"The Joyful Learner",emoji:"😄",
+    msg:"Sir, the way you crack jokes in the middle of a complex chapter is genuinely a superpower. You make even the hardest topics feel light and fun. I don't know what I'd do without you!",
+    color:"#2a5a2a"
+  },
+  {
+    name:"Rohith",nickname:"The Questioner",emoji:"🔥",
+    msg:"You never once made me feel bad for asking the same doubt three times, Sir. That safe space you created changed my entire relationship with learning. Thank you for your patience.",
+    color:"#5a1a1a"
+  },
+  {
+    name:"Nandika",nickname:"The Math Addict",emoji:"🌸",
+    msg:"I always thought math teachers were all serious and strict… until I met you! Sir, you are such a jovial and humorous teacher, truly an all-in-one package with math, fun, and life lessons. A very heartfelt happy birthday from our 12th batch. Wishing you and your family endless happiness and laughter ahead .....❤️",
+    color:"#4a1a4a"
+  },
+  {
+    name:"Maria",nickname:"The Graceful One",emoji:"🕊️",
+    msg:"Dear Sir, thank you for making maths easy for me. For never judging me for my stupid doubts. I have a ton of great memories being in your tuition since 10th grade. I thank god that I decided to join your tuition. Its my last year in IPS and it feels weird but im really grateful to have studied with you for 3 years. Thanks a ton for being you and telling your insanely funny stories hahahahah. Wishing you all the best in your future.",
+    color:"#1a3a5a"
+  },
+  {
+    name:"Devika",nickname:"The Funny One",emoji:"🌙",
+    msg:"Happy birthday Arul Doss sir! Thank you for always being there for us and giving us support and life advice.. thank you for believing in me and encouraging me always! I hope youll have a great and healthy life ahead sir! I'm grateful to have you in my life :)",
+    color:"#2a1a5a"
+  },
+  {
+    name:"Ragadh",nickname:"The Quiet One",emoji:"🎯",
+    msg:"Dear Sir, Wishing you a very happy birthday! 🎉🎂 Thank you for your patience, guidance, and for making maths easier and more interesting for us. Your dedication truly inspires us to do better every day 🌟. May you stay healthy, happy, and continue guiding many more students toward success ✨. Have a wonderful year ahead!",
+    color:"#3a2a0a"
+  },
+  {
+    name:"Umaima",nickname:"The Questioner",emoji:"✨",
+    msg:"Sir, your fatherly care towards all of us is something truly rare. You made our classroom feel like a family. May your year be as bright as the wisdom you share with us every day.",
+    color:"#0a2a3a"
+  },
+  {
+    name:"Al Rayyan",nickname:"The Logical",emoji:"🌊",
+    msg:"You've prepared us not just for board exams, Sir, but for our future careers. The logical foundation you built in us will hold up for life. Thank you for thinking that far ahead.",
+    color:"#1a4a3a"
+  },
+  {
+    name:"Deeniya",nickname:"The Warm Heart",emoji:"💫",
+    msg:"Your lessons stay with us long after the bell rings, Sir. Thank you for treating us like family and for the guidance that goes beyond any textbook or syllabus.",
+    color:"#3a1a2a"
+  },
+  {
+    name:"Zainab",nickname:"The Grateful",emoji:"🌹",
+    msg:"Happy birthday, Sir! May your day be filled with the same enthusiasm and warmth you bring to our lessons. Your guidance shapes our futures, and your kindness makes every class a joy. Wishing you good health, endless inspiration, and moments of celebration with loved ones. Here’s to another year of learning, laughter, and remarkable achievements",
+    color:"#2a1a0a"
+  }
+];
+
+/* ── BUILD STUDENT CHAPTERS ── */
+const wrap = document.getElementById('students-wrap');
+const navDots = document.getElementById('nav-dots');
+
+// hero dot
+const d0 = document.createElement('div');
+d0.className='dot active';d0.dataset.target='s0';
+d0.onclick=()=>document.getElementById('s0').scrollIntoView({behavior:'smooth'});
+navDots.appendChild(d0);
+
+// chapter intro dot
+const d1 = document.createElement('div');
+d1.className='dot';d1.dataset.target='s1';
+d1.onclick=()=>document.getElementById('s1').scrollIntoView({behavior:'smooth'});
+navDots.appendChild(d1);
+
+STUDENTS.forEach((s,i)=>{
+  const id=`sc${i}`;
+  const chapter = document.createElement('div');
+  chapter.className='student-chapter';
+  chapter.id=id;
+  chapter.innerHTML=`
+    <div class="sc-visual">
+      <div class="sc-bg" style="background:radial-gradient(circle at 50% 50%, ${s.color}55 0%, var(--ink) 70%)"></div>
+      <div class="sc-number-bg">${String(i+1).padStart(2,'0')}</div>
+      <div class="sc-emoji-big" style="animation-delay:${i*0.3%1.5}s">${s.emoji}</div>
+      <div class="sc-ornament"></div>
+    </div>
+    <div class="sc-content" id="scc${i}">
+      <p class="sc-tag">Chapter ${i+1} of 12</p>
+      <h2 class="sc-student-name">${s.name}</h2>
+      <p class="sc-nickname">${s.nickname}</p>
+      <div class="sc-divider"></div>
+      <p class="sc-message">${s.msg}</p>
+      <div class="sc-footer">
+        <div class="sc-heart" onclick="heartPop(this,${i})">♥</div>
+        <span class="sc-from">To Arul Doss Sir — with love</span>
+      </div>
+    </div>`;
+  wrap.appendChild(chapter);
+
+  // nav dot
+  const dot = document.createElement('div');
+  dot.className='dot';dot.dataset.target=id;
+  dot.title=s.name;
+  dot.onclick=()=>document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  navDots.appendChild(dot);
+});
+
+// finale dot
+const df = document.createElement('div');
+df.className='dot';df.dataset.target='finale';
+df.onclick=()=>document.getElementById('finale').scrollIntoView({behavior:'smooth'});
+navDots.appendChild(df);
+
+/* ── STARFIELD CANVAS ── */
+const canvas=document.getElementById('bg');
+const ctx=canvas.getContext('2d');
+let W,H,stars=[];
+
+function initCanvas(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+  stars=[];
+  for(let i=0;i<200;i++){
+    stars.push({
+      x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*1.2+0.2,
+      o:Math.random()*0.5+0.1,
+      v:Math.random()*0.25+0.05
+    });
+  }
+}
+
+function drawCanvas(){
+  ctx.clearRect(0,0,W,H);
+  stars.forEach(s=>{
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(212,180,60,${s.o})`;
+    ctx.fill();
+    s.y+=s.v;
+    if(s.y>H){s.y=0;s.x=Math.random()*W}
+  });
+  requestAnimationFrame(drawCanvas);
+}
+
+window.addEventListener('resize',initCanvas);
+initCanvas();drawCanvas();
+
+/* ── SCROLL OBSERVER ── */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add(e.target.classList.contains('sc-content')?'in-view':'visible');
+    }
+  });
+},{threshold:0.2});
+
+document.querySelectorAll('.ch-reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('.sc-content').forEach(el=>io.observe(el));
+
+/* ── PROGRESS + NAV DOTS ── */
+const sections = ['s0','s1',...STUDENTS.map((_,i)=>`sc${i}`),'finale'];
+const allDots = document.querySelectorAll('.dot');
+
+window.addEventListener('scroll',()=>{
+  const scrolled = window.scrollY/(document.body.scrollHeight-window.innerHeight);
+  document.getElementById('progress').style.width=(scrolled*100)+'%';
+
+  // active dot
+  let active=0;
+  sections.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<=window.innerHeight*0.5) active=i;
+  });
+  allDots.forEach((d,i)=>d.classList.toggle('active',i===active));
+});
+
+/* ── HEART POP ── */
+function heartPop(el,i){
+  el.style.background='var(--gold)';
+  el.style.transform='scale(1.4)';
+  setTimeout(()=>{el.style.transform='scale(1)'},300);
+  confetti({
+    particleCount:35,spread:70,
+    origin:{x:0.5,y:0.5},
+    colors:['#d4a017','#e8c040','#f5e090','#ffffff'],
+    scalar:0.8,gravity:0.9,ticks:150
+  });
+}
+
+/* ── FINALE CONFETTI ── */
+document.getElementById('celebBtn').addEventListener('click',()=>{
+  const end=Date.now()+4000;
+  const colors=['#d4a017','#e8c040','#f5e090','#fff','#ffd700'];
+  (function frame(){
+    confetti({particleCount:6,angle:60,spread:55,origin:{x:0},colors});
+    confetti({particleCount:6,angle:120,spread:55,origin:{x:1},colors});
+    if(Date.now()<end) requestAnimationFrame(frame);
+  })();
+  confetti({particleCount:120,spread:100,origin:{y:0.55},colors,startVelocity:38,scalar:1.1});
+});
+</script>
+</body>
+</html>
